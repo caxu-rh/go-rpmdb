@@ -88,10 +88,12 @@ func HashPageValueContent(db *os.File, pageData []byte, hashPageIndex uint16, pa
 
 func HashPageValueIndexes(data []byte, entries uint16, swapped bool) ([]uint16, error) {
 	order := byteOrder(swapped)
-	hashIndexValues := make([]uint16, 0)
 	if entries%2 != 0 {
 		return nil, xerrors.Errorf("invalid hash index: entries should only come in pairs (%+v)", entries)
 	}
+
+	// half of the entries will be values
+	hashIndexValues := make([]uint16, 0, entries/2)
 
 	// Every entry is a 2-byte offset that points somewhere in the current database page.
 	hashIndexSize := entries * HashIndexEntrySize
